@@ -2,6 +2,10 @@
 User Group Management
 =====================
 
+.. image:: https://img.shields.io/github/license/xperseguers/t3ext-mr_usrgrpmgmt.svg?style=flat-square&label=License
+   :target: https://github.com/xperseguers/t3ext-mr_usrgrpmgmt/blob/master/LICENSE
+   :alt: License
+
 This is a Backend-related extension to manage both Backend and Frontend users from the edit form of Backend/Frontend
 groups. Easily assign users to groups or remove them from groups.
 
