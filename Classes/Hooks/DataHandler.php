@@ -19,6 +19,7 @@ namespace Causal\MrUsrgrpmgmt\Hooks;
 use Causal\MrUsrgrpmgmt\Traits\AssignedUsersTrait;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 
 /**
@@ -54,8 +55,14 @@ class DataHandler
             return;
         }
 
+        if (!MathUtility::canBeInterpretedAsInteger($id)) {
+            // A new group has no uid yet ("NEW..."), and thus no members
+            unset($incomingFieldArray['tx_mrusrgrpmgmt_users']);
+            return;
+        }
+
         $userTable = ($table === 'be_groups' ? 'be_users' : 'fe_users');
-        $userUids = $this->getAssignedUsers($table, $id);
+        $userUids = $this->getAssignedUsers($table, (int)$id);
         $oldList = [];
         foreach ($userUids as $userUid) {
             $oldList[] = $userUid;
