@@ -18,6 +18,7 @@ namespace Causal\MrUsrgrpmgmt\Backend\Form\FormDataProvider;
 
 use Causal\MrUsrgrpmgmt\Traits\AssignedUsersTrait;
 use TYPO3\CMS\Backend\Form\FormDataProviderInterface;
+use TYPO3\CMS\Core\Utility\MathUtility;
 
 /**
  * Additional data when editing a record.
@@ -41,8 +42,11 @@ class UsersFromGroup implements FormDataProviderInterface
      */
     public function addData(array $result)
     {
-        if (in_array($result['tableName'], ['be_groups', 'fe_groups'], true)) {
-            $userUids = $this->getAssignedUsers($result['tableName'], $result['databaseRow']['uid']);
+        // A new group has no uid yet ("NEW..."), and thus no members
+        if (in_array($result['tableName'], ['be_groups', 'fe_groups'], true)
+            && MathUtility::canBeInterpretedAsInteger($result['databaseRow']['uid'])
+        ) {
+            $userUids = $this->getAssignedUsers($result['tableName'], (int)$result['databaseRow']['uid']);
             $result['databaseRow']['tx_mrusrgrpmgmt_users'] = [];
             foreach ($userUids as $userUid) {
                 $result['databaseRow']['tx_mrusrgrpmgmt_users'][] = $userUid;
