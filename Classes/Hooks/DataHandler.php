@@ -17,107 +17,119 @@ declare(strict_types=1);
 namespace Causal\MrUsrgrpmgmt\Hooks;
 
 use Causal\MrUsrgrpmgmt\Traits\AssignedUsersTrait;
-use TYPO3\CMS\Core\Database\ConnectionPool;
+use Causal\MrUsrgrpmgmt\Traits\ManageUsersPermissionTrait;
+use TYPO3\CMS\Core\DataHandling\DataHandler as CoreDataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 
 /**
- * Hook to pre-process a single field in \TYPO3\CMS\Core\DataHandling\DataHandler.
+ * Hook to update the members of a group saved with \TYPO3\CMS\Core\DataHandling\DataHandler.
  *
  * @category    Hooks
  * @package     TYPO3
  * @subpackage  tx_mrusrgrpmgmt
  * @author      Xavier Perseguers <xavier@causal.ch>
- * @copyright   2010-2027 Causal Sàrl
+ * @copyright   2010-2026 Causal Sàrl
  * @license     https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  */
 class DataHandler
 {
     use AssignedUsersTrait;
+    use ManageUsersPermissionTrait;
+
+    private const FIELD = 'tx_mrusrgrpmgmt_users';
 
     /**
-     * Updates the group assignment to corresponding user records.
+     * Submitted members, by table and group
+     *
+     * @var array<string, array<int, int[]>>
+     */
+    private array $submittedMembers = [];
+
+    /**
+     * Takes the virtual member field out of the record.
      *
      * @param array $incomingFieldArray
      * @param string $table
      * @param int|string $id
-     * @param \TYPO3\CMS\Core\DataHandling\DataHandler $pObj
+     * @param CoreDataHandler $pObj
      */
     public function processDatamap_preProcessFieldArray(
         array &$incomingFieldArray,
         string $table,
         $id,
-        \TYPO3\CMS\Core\DataHandling\DataHandler $pObj
+        CoreDataHandler $pObj
     ): void
     {
-        if (!in_array($table, ['be_groups', 'fe_groups'], true)) {
+        if (!in_array($table, ['be_groups', 'fe_groups'], true)
+            || !array_key_exists(self::FIELD, $incomingFieldArray)
+        ) {
+            // Without the field, the members must be left untouched
             return;
         }
 
-        if (!MathUtility::canBeInterpretedAsInteger($id)) {
-            // A new group has no uid yet ("NEW..."), and thus no members
-            unset($incomingFieldArray['tx_mrusrgrpmgmt_users']);
-            return;
-        }
-
-        $userTable = ($table === 'be_groups' ? 'be_users' : 'fe_users');
-        $userUids = $this->getAssignedUsers($table, (int)$id);
-        $oldList = [];
-        foreach ($userUids as $userUid) {
-            $oldList[] = $userUid;
-        }
-        $newList = GeneralUtility::intExplode(',', $incomingFieldArray['tx_mrusrgrpmgmt_users'] ?? '', true);
-        $removedUids = array_diff($oldList, $newList);
-        $addedUids = array_diff($newList, $oldList);
-
-        // Remove users that are not member anymore of the group
-        foreach ($removedUids as $userUid) {
-            if (!$userUid) {
-                continue;
-            }
-            $user = BackendUtility::getRecord($userTable, $userUid);
-            $usergroups = GeneralUtility::intExplode(',', $user['usergroup'], true);
-            $key = array_search($id, $usergroups);
-            unset($usergroups[$key]);
-
-            GeneralUtility::makeInstance(ConnectionPool::class)
-                ->getConnectionForTable($userTable)
-                ->update(
-                    $userTable,
-                    [
-                        'usergroup' => implode(',', $usergroups),
-                    ],
-                    [
-                        'uid' => $userUid,
-                    ]
-                );
-        }
-
-        // Add users that are now member of the group
-        foreach ($addedUids as $userUid) {
-            if (!$userUid) {
-                continue;
-            }
-            $user = BackendUtility::getRecord($userTable, $userUid);
-            $usergroups = GeneralUtility::intExplode(',', $user['usergroup'], true);
-            $usergroups[] = $id;
-
-            GeneralUtility::makeInstance(ConnectionPool::class)
-                ->getConnectionForTable($userTable)
-                ->update(
-                    $userTable,
-                    [
-                        'usergroup' => implode(',', $usergroups),
-                    ],
-                    [
-                        'uid' => $userUid,
-                    ]
-                );
-        }
+        $members = GeneralUtility::intExplode(',', (string)$incomingFieldArray[self::FIELD], true);
 
         // Remove virtual user column to prevent TYPO3 from
         // trying to save content to this non-existing column
-        unset($incomingFieldArray['tx_mrusrgrpmgmt_users']);
+        unset($incomingFieldArray[self::FIELD]);
+
+        if (MathUtility::canBeInterpretedAsInteger($id)
+            && isset($GLOBALS['TCA'][$table]['columns'][self::FIELD])
+            && $this->canManageMembers($table, $pObj->BE_USER)
+        ) {
+            $this->submittedMembers[$table][(int)$id] = $members;
+        }
+    }
+
+    /**
+     * Updates the group assignment of the user records, once TYPO3 accepted to save the group.
+     *
+     * @param string $status
+     * @param string $table
+     * @param int|string $id
+     * @param array $fieldArray
+     * @param CoreDataHandler $pObj
+     */
+    public function processDatamap_afterDatabaseOperations(
+        string $status,
+        string $table,
+        $id,
+        array $fieldArray,
+        CoreDataHandler $pObj
+    ): void
+    {
+        $members = $this->submittedMembers[$table][$id] ?? null;
+        if ($members === null) {
+            return;
+        }
+        unset($this->submittedMembers[$table][$id]);
+
+        $groupUid = (int)$id;
+        $userTable = ($table === 'be_groups' ? 'be_users' : 'fe_users');
+        $oldList = array_map('intval', $this->getAssignedUsers($table, $groupUid));
+
+        $datamap = [];
+        $changedUids = array_merge(array_diff($oldList, $members), array_diff($members, $oldList));
+        foreach ($changedUids as $userUid) {
+            $user = BackendUtility::getRecord($userTable, $userUid);
+            if ($user === null) {
+                continue;
+            }
+            $usergroups = GeneralUtility::intExplode(',', (string)$user['usergroup'], true);
+            $usergroups = in_array($userUid, $members, true)
+                ? array_merge($usergroups, [$groupUid])
+                : array_diff($usergroups, [$groupUid]);
+            $datamap[$userTable][$userUid] = ['usergroup' => implode(',', $usergroups)];
+        }
+
+        if ($datamap !== []) {
+            // TYPO3 checks the permissions of the Backend user on each user record
+            $dataHandler = GeneralUtility::makeInstance(CoreDataHandler::class);
+            $dataHandler->start($datamap, [], $pObj->BE_USER);
+            $dataHandler->process_datamap();
+            $pObj->errorLog = array_merge($pObj->errorLog, $dataHandler->errorLog);
+        }
     }
 }

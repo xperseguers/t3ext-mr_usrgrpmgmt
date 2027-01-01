@@ -21,7 +21,11 @@ defined('TYPO3') || die();
         $dataProviders[\Causal\MrUsrgrpmgmt\Backend\Form\FormDataProvider\UsersFromGroup::class] = [
             'after' => [
                 \TYPO3\CMS\Backend\Form\FormDataProvider\DatabaseEditRow::class,
-            ]
+                \TYPO3\CMS\Backend\Form\FormDataProvider\InitializeProcessedTca::class,
+            ],
+            'before' => [
+                \TYPO3\CMS\Backend\Form\FormDataProvider\TcaSelectItems::class,
+            ],
         ];
 
         // Register hooks for \TYPO3\CMS\Core\DataHandling\DataHandler
