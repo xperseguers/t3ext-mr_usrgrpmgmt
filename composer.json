@@ -38,7 +38,11 @@
       "dev-master": "1.4.x-dev"
     },
     "typo3/cms": {
-      "extension-key": "mr_usrgrpmgmt"
+      "extension-key": "mr_usrgrpmgmt",
+      "version": "1.4.1",
+      "Package": {
+        "providesPackages": {}
+      }
     }
   }
 }
