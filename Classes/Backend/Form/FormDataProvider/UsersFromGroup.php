@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -25,8 +26,6 @@ use TYPO3\CMS\Core\Utility\MathUtility;
  * Additional data when editing a record.
  *
  * @category    Form\FormDataProvider
- * @package     TYPO3
- * @subpackage  tx_mrusrgrpmgmt
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   2016-2027 Causal Sàrl
  * @license     https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -18,17 +19,15 @@ namespace Causal\MrUsrgrpmgmt\Hooks;
 
 use Causal\MrUsrgrpmgmt\Traits\AssignedUsersTrait;
 use Causal\MrUsrgrpmgmt\Traits\ManageUsersPermissionTrait;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler as CoreDataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
-use TYPO3\CMS\Backend\Utility\BackendUtility;
 
 /**
  * Hook to update the members of a group saved with \TYPO3\CMS\Core\DataHandling\DataHandler.
  *
  * @category    Hooks
- * @package     TYPO3
- * @subpackage  tx_mrusrgrpmgmt
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   2010-2027 Causal Sàrl
  * @license     https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -60,8 +59,7 @@ class DataHandler
         string $table,
         $id,
         CoreDataHandler $pObj
-    ): void
-    {
+    ): void {
         if (!in_array($table, ['be_groups', 'fe_groups'], true)
             || !array_key_exists(self::FIELD, $incomingFieldArray)
         ) {
@@ -98,8 +96,7 @@ class DataHandler
         $id,
         array $fieldArray,
         CoreDataHandler $pObj
-    ): void
-    {
+    ): void {
         $members = $this->submittedMembers[$table][$id] ?? null;
         if ($members === null) {
             return;

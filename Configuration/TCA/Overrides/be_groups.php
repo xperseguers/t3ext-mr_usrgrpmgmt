@@ -1,4 +1,5 @@
 <?php
+
 defined('TYPO3') || die();
 
 $config = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(
