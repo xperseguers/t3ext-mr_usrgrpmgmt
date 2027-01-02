@@ -28,7 +28,7 @@ use TYPO3\CMS\Core\Utility\MathUtility;
  * @package     TYPO3
  * @subpackage  tx_mrusrgrpmgmt
  * @author      Xavier Perseguers <xavier@causal.ch>
- * @copyright   2016-2026 Causal Sàrl
+ * @copyright   2016-2027 Causal Sàrl
  * @license     https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  */
 class UsersFromGroup implements FormDataProviderInterface
