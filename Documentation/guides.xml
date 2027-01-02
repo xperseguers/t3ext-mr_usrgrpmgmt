@@ -9,5 +9,5 @@
                edit-on-github-branch="master"
                edit-on-github="xperseguers/t3ext-mr_usrgrpmgmt"
                typo3-core-preferred="stable"/>
-    <project title="User Group Management" release="1.4.0" version="1.4" copyright="2010-2027"/>
+    <project title="User Group Management" release="1.4.1" version="1.4" copyright="2010-2027"/>
 </guides>
