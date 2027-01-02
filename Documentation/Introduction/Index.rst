@@ -10,17 +10,18 @@ Introduction
 What does it do?
 ----------------
 
-This extension allows you to edit group membership for both your backend and frontend users from
-within the backend or frontend group itself.
+TYPO3 lets you choose the groups of a Backend or Frontend user when you edit
+that user. With this extension, you can also do it the other way round: choose
+the users while you edit a Backend or Frontend group.
 
-What you already know with TYPO3 is that when editing a user (either be_user or fe_user), you may
-choose his group membership. With this extension, you can do the same from the group (either
-be_group or fe_group) point of view.
+The members are stored in the user records, as usual: the extension does not
+add any database table or field.
 
 
-.. _introduction-screenshots:
+.. _introduction-requirements:
 
-Screenshots
------------
+Requirements
+------------
 
-.. image:: ../Images/edit-group.png
+*  TYPO3 12 LTS, 13 LTS or 14 LTS
+*  PHP 8.1 to 8.5

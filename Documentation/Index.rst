@@ -1,8 +1,3 @@
-.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
-
 .. include:: Includes.rst.txt
 
 
@@ -52,4 +47,6 @@ groups. Easily assign users to groups or remove them from groups.
     :titlesonly:
 
     Introduction/Index
+    Installation/Index
     Configuration/Index
+    Usage/Index
