@@ -24,4 +24,4 @@ Requirements
 ------------
 
 *  TYPO3 12 LTS, 13 LTS or 14 LTS
-*  PHP 8.1 to 8.5
+*  PHP 8.1 to 8.6
